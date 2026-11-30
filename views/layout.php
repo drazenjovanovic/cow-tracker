@@ -19,6 +19,7 @@ if ($user !== null && $user->isAdmin()) {
     <meta name="csrf-token" content="<?= $this->e($this->csrfToken()) ?>">
     <title><?= $title !== '' ? $this->e($title) . ' · ' : '' ?><?= $this->e($this->appName()) ?></title>
     <link rel="stylesheet" href="/assets/style.css">
+    <script src="/assets/alpine.min.js" defer></script>
     <script src="/assets/app.js" defer></script>
 </head>
 <body>

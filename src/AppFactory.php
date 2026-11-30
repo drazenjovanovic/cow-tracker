@@ -78,12 +78,16 @@ final class AppFactory
         $adminController  = new AdminController($view, $events, $users, $reports, $appConfig->timezone);
         $healthController = new HealthController($db);
 
-        $guest     = [new GuestMiddleware($auth)];
-        $member    = [new AuthMiddleware($auth, $session)];
-        $verified  = [new AuthMiddleware($auth, $session), new VerifiedMiddleware($auth)];
-        $adminOnly = [new AuthMiddleware($auth, $session), new VerifiedMiddleware($auth), new AdminMiddleware($auth)];
+        $authMw     = new AuthMiddleware($auth, $session);
+        $verifiedMw = new VerifiedMiddleware($auth);
+        $adminMw    = new AdminMiddleware($auth);
 
-        $router = new Router([new LoggingMiddleware($logger, $auth), new CsrfMiddleware($csrf)]);
+        $guest     = [new GuestMiddleware($auth)];
+        $member    = [$authMw];
+        $verified  = [$authMw, $verifiedMw];
+        $adminOnly = [$authMw, $verifiedMw, $adminMw];
+
+        $router = new Router([new LoggingMiddleware($logger, $auth), new CsrfMiddleware($csrf)]); // global middleware
 
         $registerRoutes = require $basePath . '/config/routes.php';
         $registerRoutes($router, $authController, $pageController, $adminController, $healthController, $guest, $member, $verified, $adminOnly);
